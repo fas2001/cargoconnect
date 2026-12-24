@@ -88,6 +88,11 @@ export function ProfileScreen({ role }: { role: Role }) {
 
       <SecuritySection />
 
+      <Card>
+        <MenuRow icon="reader-outline" label={t("Conditions d'utilisation")} onPress={() => router.push('/terms')} />
+        <MenuRow icon="lock-closed-outline" label={t('Politique de confidentialité')} onPress={() => router.push('/privacy')} />
+      </Card>
+
       <Button title={t('Se déconnecter')} variant="danger" icon="log-out-outline" onPress={confirmLogout} />
       <Text style={[textStyles.caption, { textAlign: 'center' }]}>{t('CargoConnect — version MVP')}</Text>
     </Screen>

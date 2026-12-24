@@ -24,11 +24,13 @@ cargoconnect/
 │       ├── components/  composants UI
 │       ├── features/    logique par domaine (auth, cargos, profil)
 │       ├── services/    client API, stockage sécurisé des jetons, upload
-│       ├── i18n/        libellés français (l'arabe s'ajoutera ici)
+│       ├── i18n/        traductions arabes et choix de la langue
 │       └── types/       types alignés sur l'API
 └── docs/
     ├── architecture.md  modèle de données, statuts, règles métier
-    └── openapi.yaml     contrat de l'API (généré)
+    ├── openapi.yaml     contrat de l'API (généré)
+    ├── production.md    mise en production
+    └── whatsapp.md      envoi des codes par WhatsApp
 ```
 
 ## Démarrer le backend
@@ -106,8 +108,10 @@ npx expo lint
 
 ## Avant le lancement pilote
 
-- Configurer l'envoi des codes par WhatsApp (voir [docs/whatsapp.md](docs/whatsapp.md)) et un stockage objet privé
-  pour les justificatifs (S3 compatible, URLs signées).
-- Déclaration CNDP (loi 09-08), conditions d'utilisation et politique de confidentialité.
-- Configurer EAS (build et distribution Android/iOS) et activer `EXPO_PUSH_ENABLED`.
-- Ajouter les traductions arabes dans `mobile/src/i18n/`.
+Voir [docs/production.md](docs/production.md) pour la configuration du serveur.
+
+- Hébergement : serveur, domaine en HTTPS, PostgreSQL et deux buckets S3 privés.
+- Codes par WhatsApp : voir [docs/whatsapp.md](docs/whatsapp.md).
+- Déclaration CNDP (loi 09-08) ; compléter l'éditeur et faire valider les conditions d'utilisation et la politique
+  de confidentialité (`mobile/src/features/legal/content.ts`).
+- Configurer EAS et Firebase (build, distribution et notifications push), puis tester sur de vrais téléphones.

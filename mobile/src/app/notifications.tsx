@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, EmptyState, ErrorState, Loading, textStyles } from '@/components/ui';
 import { Colors, Fonts, FontSize, Spacing } from '@/constants/theme';
+import { openNotificationTarget } from '@/features/notifications/open-target';
 import { errorMessage } from '@/services/api';
 import { api } from '@/services/endpoints';
 import type { AppNotification } from '@/types/api';
@@ -25,8 +26,7 @@ export default function Notifications() {
 
   const open = async (n: AppNotification) => {
     if (!n.is_read) api.markRead(n.id).then(refresh).catch(() => undefined);
-    if (n.data.shipment_id) router.push({ pathname: '/shipment/[id]', params: { id: n.data.shipment_id } });
-    else if (n.data.cargo_id) router.push({ pathname: '/cargo/[id]', params: { id: n.data.cargo_id } });
+    openNotificationTarget(n.data);
   };
 
   return (

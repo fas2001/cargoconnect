@@ -25,7 +25,7 @@ def _send_push(user_id, title: str, body: str, data: dict) -> None:
     tokens = list(PushToken.objects.filter(user_id=user_id).values_list("token", flat=True))
     if not tokens:
         return
-    payload = [{"to": token, "title": title, "body": body, "data": data, "sound": "default"} for token in tokens]
+    payload = [{"to": token, "title": title, "body": body, "data": data, "sound": "default", "channelId": "default"} for token in tokens]
     request = urllib.request.Request(
         EXPO_PUSH_URL,
         data=json.dumps(payload).encode(),
@@ -33,6 +33,19 @@ def _send_push(user_id, title: str, body: str, data: dict) -> None:
     )
     try:
         # TODO : passer par une file de tâches (Celery/RQ) quand le volume le justifiera.
-        urllib.request.urlopen(request, timeout=5).read()
+        with urllib.request.urlopen(request, timeout=5) as response:
+            tickets = json.loads(response.read())["data"]
+        # Application désinstallée ou notifications coupées : Expo le signale, le jeton ne sert plus à rien.
+        # Les réponses sont dans l'ordre des messages envoyés.
+        dead = [
+            token
+            for token, ticket in zip(tokens, tickets)
+            if (ticket.get("details") or {}).get("error") == "DeviceNotRegistered"
+        ]
+        if dead:
+            PushToken.objects.filter(token__in=dead).delete()
+        for ticket in tickets:
+            if ticket.get("status") == "error":
+                logger.warning("Push refusé par Expo : %s", ticket.get("message"))
     except Exception:  # un échec de push ne doit jamais casser l'action métier
         logger.exception("Échec de l'envoi push Expo pour l'utilisateur %s", user_id)

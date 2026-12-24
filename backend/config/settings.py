@@ -10,6 +10,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -39,8 +40,16 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-insecure-key-change-me-in-production-0123456789")
 DEBUG = env_bool("DJANGO_DEBUG", True)
+# Cette clé signe les sessions et les jetons de connexion. Les valeurs ci-dessous sont publiques (dépôt Git) :
+# elles ne servent qu'en développement, et la production refuse de démarrer avec elles.
+DEV_SECRET_KEY = "dev-insecure-key-change-me-in-production-0123456789"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip() or DEV_SECRET_KEY
+if not DEBUG and (SECRET_KEY in {DEV_SECRET_KEY, "remplacer-par-une-longue-chaine-aleatoire"} or len(SECRET_KEY) < 50):
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY doit contenir une clé secrète aléatoire d'au moins 50 caractères en production. "
+        'Pour en créer une : python -c "import secrets; print(secrets.token_urlsafe(64))"'
+    )
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,10.0.2.2,*" if DEBUG else "")
 
 INSTALLED_APPS = [
@@ -80,6 +89,10 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+if not DEBUG:
+    # Fichiers statiques de l'administration web, servis par l'application (runserver s'en charge en développement).
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "config.urls"
 
@@ -127,13 +140,52 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Fichiers téléversés. En production : stockage objet privé (S3 compatible)
-# avec URLs signées. Les justificatifs chauffeurs ne sont jamais servis publiquement.
+# Fichiers téléversés. Développement : dossiers locaux. Production : deux buckets S3 (ou compatibles), privés tous les deux.
+# - S3_BUCKET : photos (annonces, profils, preuves), lues par des URLs signées à durée limitée ;
+# - S3_PRIVATE_BUCKET : justificatifs, jamais d'URL (voir apps.drivers.models.private_storage).
 MEDIA_URL = "media/"
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
 # Justificatifs chauffeurs (CIN, permis...) : dossier séparé, jamais servi par une URL publique.
 # Seuls les administrateurs autorisés les ouvrent, via une vue qui journalise chaque consultation.
 PRIVATE_MEDIA_ROOT = Path(os.environ.get("PRIVATE_MEDIA_ROOT", BASE_DIR / "private_media"))
+
+S3_BUCKET = os.environ.get("S3_BUCKET", "")
+S3_PRIVATE_BUCKET = os.environ.get("S3_PRIVATE_BUCKET", "")
+S3_OPTIONS = {
+    "access_key": os.environ.get("S3_ACCESS_KEY_ID") or None,
+    "secret_key": os.environ.get("S3_SECRET_ACCESS_KEY") or None,
+    "region_name": os.environ.get("S3_REGION") or None,
+    # À renseigner pour un service compatible S3 autre qu'AWS (Cloudflare R2, Scaleway, OVH, MinIO...).
+    "endpoint_url": os.environ.get("S3_ENDPOINT_URL") or None,
+    "addressing_style": os.environ.get("S3_ADDRESSING_STYLE") or None,
+    "signature_version": "s3v4",
+    "default_acl": None,  # aucun droit public : l'accès dépend du bucket, qui doit être privé
+    "file_overwrite": False,
+    "querystring_auth": True,
+    "querystring_expire": int(os.environ.get("S3_URL_EXPIRE_SECONDS", "3600")),
+}
+if bool(S3_BUCKET) != bool(S3_PRIVATE_BUCKET) or (S3_BUCKET and S3_BUCKET == S3_PRIVATE_BUCKET):
+    raise ImproperlyConfigured("S3_BUCKET et S3_PRIVATE_BUCKET doivent être définis ensemble, avec deux buckets différents.")
+if not DEBUG and not S3_BUCKET:
+    raise ImproperlyConfigured(
+        "En production, les photos et les justificatifs exigent un stockage objet : "
+        "définissez S3_BUCKET et S3_PRIVATE_BUCKET (voir docs/production.md)."
+    )
+
+STORAGES = {
+    "default": (
+        {"BACKEND": "storages.backends.s3.S3Storage", "OPTIONS": {**S3_OPTIONS, "bucket_name": S3_BUCKET}}
+        if S3_BUCKET
+        else {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+    ),
+    "staticfiles": {
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG
+            else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        )
+    },
+}
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 

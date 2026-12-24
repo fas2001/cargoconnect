@@ -66,5 +66,5 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    # Développement uniquement. En production, les photos passent par le stockage objet (URLs signées).
+    # Développement uniquement. En production, les photos sont lues directement sur S3 (URLs signées, voir STORAGES).
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

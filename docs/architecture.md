@@ -83,7 +83,8 @@ profil vérifié, justificatifs et camion valides), sinon `409 driver_unavailabl
 - Les numéros de téléphone et e-mails sont refusés dans les champs libres (description, commentaire
   d'offre, avis) pour éviter que les échanges se poursuivent hors de l'application.
 - Un chauffeur ne voit que ses propres offres. Le client voit toutes les offres de ses annonces.
-- Les justificatifs sont téléversés dans `private/` et ne sont consultables que dans l'administration.
+- Les justificatifs sont dans un stockage privé (dossier `private_media/` en développement, bucket S3 dédié en
+  production), sans URL, et ne sont consultables que dans l'administration.
 - Les codes de vérification (envoyés par WhatsApp) sont hachés, valables 10 minutes et limités à 5 tentatives. La demande de code répond
   de la même façon que le numéro existe ou non, ce qui empêche d'énumérer les comptes.
 - Un code n'est envoyé qu'à un compte existant (et non vérifié, pour la vérification du numéro), au plus

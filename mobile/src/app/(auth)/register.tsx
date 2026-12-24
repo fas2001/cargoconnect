@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -121,6 +122,14 @@ export default function Register() {
       <Text style={textStyles.caption}>
         {t("En créant un compte, vous acceptez les conditions d'utilisation et la politique de confidentialité de CargoConnect.")}
       </Text>
+      <View style={styles.legal}>
+        <Text accessibilityRole="link" style={styles.link} onPress={() => router.push('/terms')}>
+          {t("Conditions d'utilisation")}
+        </Text>
+        <Text accessibilityRole="link" style={styles.link} onPress={() => router.push('/privacy')}>
+          {t('Politique de confidentialité')}
+        </Text>
+      </View>
     </Screen>
   );
 }
@@ -150,6 +159,8 @@ function RoleOption({
 }
 
 const styles = StyleSheet.create({
+  legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.lg },
+  link: { fontFamily: Fonts.bold, color: Colors.primary, textDecorationLine: 'underline', paddingVertical: Spacing.sm },
   question: { fontSize: FontSize.body, fontFamily: Fonts.bold, color: Colors.text },
   roles: { flexDirection: 'row', gap: Spacing.md },
   option: { flex: 1, borderWidth: 2, borderColor: Colors.border },

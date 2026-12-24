@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { unregisterFromPush } from '@/features/notifications/push';
 import { ApiError, setSessionExpiredHandler } from '@/services/api';
 import { api } from '@/services/endpoints';
 import { tokenStorage } from '@/services/token-storage';
@@ -99,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       },
       logout: async () => {
+        await unregisterFromPush();
         if (tokenStorage.isBiometricEnabled()) {
           await tokenStorage.signOutKeepingBiometric();
           queryClient.clear();
