@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +23,7 @@ export default function Welcome() {
       </View>
       <View style={styles.hero}>
         <View style={styles.logo}>
-          <Ionicons name="bus" size={44} color={Colors.white} />
+          <Image source={require('../../../assets/images/splash-icon.png')} style={styles.logoImage} contentFit="contain" />
         </View>
         <Text style={styles.brand}>CargoConnect</Text>
         <Text style={styles.tagline}>{t('Le transport de marchandises au Maroc, simplement.')}</Text>
@@ -57,6 +58,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  logoImage: { width: 68, height: 68 },
   brand: { fontSize: 32, fontFamily: Fonts.bold, color: Colors.primary },
   tagline: { fontFamily: Fonts.regular, fontSize: FontSize.body, color: Colors.textSecondary, textAlign: 'center' },
   points: { gap: Spacing.lg },

@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import { Colors, Fonts } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import { LockScreen } from '@/features/auth/lock-screen';
+import { PushListener } from '@/features/notifications/push-listener';
 import { ApiError } from '@/services/api';
 import { initLanguage, t, useLanguage } from '@/i18n';
 
@@ -42,28 +43,33 @@ function RootNavigator() {
   if (status === 'locked') return <LockScreen />;
 
   return (
-    <Stack
-      screenOptions={{
-        headerTintColor: Colors.primary,
-        headerTitleStyle: { color: Colors.text, fontFamily: Fonts.bold, fontSize: 18 },
-        headerStyle: { backgroundColor: Colors.background },
-        headerShadowVisible: false,
-        headerBackButtonDisplayMode: 'minimal',
-        contentStyle: { backgroundColor: Colors.background },
-      }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      <Stack.Screen name="(client)" options={{ headerShown: false }} />
-      <Stack.Screen name="(driver)" options={{ headerShown: false }} />
-      <Stack.Screen name="cargo/[id]" options={{ title: t('Annonce') }} />
-      <Stack.Screen name="shipment/[id]" options={{ title: t('Transport') }} />
-      <Stack.Screen name="vehicles" options={{ title: t('Mes véhicules') }} />
-      <Stack.Screen name="documents" options={{ title: t('Mes justificatifs') }} />
-      <Stack.Screen name="identity" options={{ title: t('Mon identité') }} />
-      <Stack.Screen name="account" options={{ title: t('Mon compte') }} />
-      <Stack.Screen name="backoffice" options={{ headerShown: false }} />
-      <Stack.Screen name="notifications" options={{ title: t('Notifications') }} />
-    </Stack>
+    <>
+      {status === 'signedIn' ? <PushListener /> : null}
+      <Stack
+        screenOptions={{
+          headerTintColor: Colors.primary,
+          headerTitleStyle: { color: Colors.text, fontFamily: Fonts.bold, fontSize: 18 },
+          headerStyle: { backgroundColor: Colors.background },
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
+          contentStyle: { backgroundColor: Colors.background },
+        }}>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="(client)" options={{ headerShown: false }} />
+        <Stack.Screen name="(driver)" options={{ headerShown: false }} />
+        <Stack.Screen name="cargo/[id]" options={{ title: t('Annonce') }} />
+        <Stack.Screen name="shipment/[id]" options={{ title: t('Transport') }} />
+        <Stack.Screen name="vehicles" options={{ title: t('Mes véhicules') }} />
+        <Stack.Screen name="documents" options={{ title: t('Mes justificatifs') }} />
+        <Stack.Screen name="identity" options={{ title: t('Mon identité') }} />
+        <Stack.Screen name="account" options={{ title: t('Mon compte') }} />
+        <Stack.Screen name="backoffice" options={{ headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ title: t('Notifications') }} />
+        <Stack.Screen name="terms" options={{ title: t("Conditions d'utilisation") }} />
+        <Stack.Screen name="privacy" options={{ title: t('Politique de confidentialité') }} />
+      </Stack>
+    </>
   );
 }
 

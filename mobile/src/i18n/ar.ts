@@ -5,6 +5,13 @@
  */
 export const ar = {
   // --- Interface -----------------------------------------------------------
+  "Conditions d'utilisation": 'شروط الاستخدام',
+  'Politique de confidentialité': 'سياسة الخصوصية',
+  'Nous contacter': 'اتصل بنا',
+  'Dernière mise à jour : {date}': 'آخر تحديث: {date}',
+  'Déclaration CNDP : {number}': 'تصريح CNDP: {number}',
+  "Document provisoire : l'identité et les coordonnées de l'éditeur seront ajoutées avant le lancement.":
+    'وثيقة مؤقتة: ستُضاف هوية الناشر وبيانات الاتصال به قبل الإطلاق.',
   '8 caractères minimum.': '8 أحرف على الأقل.',
   'Absence au rendez-vous': 'عدم الحضور في الموعد',
   Accepter: 'قبول',

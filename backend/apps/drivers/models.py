@@ -53,6 +53,11 @@ class PrivateMediaStorage(FileSystemStorage):
 
 
 def private_storage():
+    """Justificatifs : bucket S3 privé s'il est configuré (production), sinon dossier local hors de MEDIA_ROOT."""
+    if settings.S3_PRIVATE_BUCKET:
+        from .private_s3 import PrivateS3Storage  # boto3 n'est chargé que si S3 est utilisé
+
+        return PrivateS3Storage(**settings.S3_OPTIONS, bucket_name=settings.S3_PRIVATE_BUCKET)
     return PrivateMediaStorage()
 
 

@@ -137,4 +137,5 @@ export const api = {
   markAllRead: () => apiRequest<void>('/notifications/read-all/', { method: 'POST' }),
   registerPushToken: (token: string, platform: string) =>
     apiRequest<unknown>('/push-tokens/', { method: 'POST', body: { token, platform } }),
+  unregisterPushToken: (token: string) => apiRequest<void>('/push-tokens/unregister/', { method: 'POST', body: { token } }),
 };
